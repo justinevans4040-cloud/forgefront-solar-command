@@ -10,7 +10,7 @@ This is an operating tool, not a demo. Do not add sample leads, invented custome
 
 - Lenovo/Chrome control screen: `http://127.0.0.1:18787/`
 - Ubuntu big board: `http://127.0.0.1:8787/`
-- Ubuntu application: `/home/the_founder/forgefront/dce-solar-hardened-2026-08-20`
+- Ubuntu application: repo root (`solar-command/` on Ichabod)
 - Ubuntu host: `the_founder@ichabodcrane`
 - Ollama model: `llama3.2:3b`
 - Transcription: local `whisper.cpp` using `ggml-tiny.en.bin`

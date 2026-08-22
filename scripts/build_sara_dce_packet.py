@@ -9,7 +9,7 @@ import time
 from html import escape
 from pathlib import Path
 
-ROOT = Path("/home/the_founder/forgefront/dce-solar-hardened-2026-08-20")
+ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "DCE_SARA_PACKET.html"
 ACCESS = ROOT / "dce_v3_access.json"
 SCRIPTS = ROOT / "scripts"
