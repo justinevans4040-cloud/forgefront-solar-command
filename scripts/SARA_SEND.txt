@@ -1,0 +1,14 @@
+SEND TO SARA — DCE Solar Command packet
+Generated: 2026-08-22 03:40
+
+ATTACH in Roam/Teams:
+  DCE_SARA_PACKET.html
+
+OR live portal (same Wi-Fi / Tailscale):
+  http://192.168.0.133:8787/portal/csgRCgchL0JN7agJTnbmNegewsrC_XwR
+  http://100.77.131.28:8787/portal/csgRCgchL0JN7agJTnbmNegewsrC_XwR
+
+PASTE MESSAGE:
+Sara — auto packet of my live DCE Solar Command: your IL June script, rapport fundamentals, Illinois Shines official truth, and ROAM→DCE audio link. Open the HTML or the portal link and tell me any line changes.
+
+Packet regenerates automatically when solar-command starts.

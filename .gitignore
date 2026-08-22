@@ -1,0 +1,20 @@
+# runtime / local state
+dce_v3_state.json
+dce_v3_access.json
+dce_v3_access.json.*
+dce_v3_server.log
+*.log
+node_modules/
+
+# secrets
+.env
+.env.*
+*solar-command.env
+
+# editor / deploy backups (history lives on GitHub)
+*.bak*
+*.pre-*
+
+# os
+.DS_Store
+Thumbs.db

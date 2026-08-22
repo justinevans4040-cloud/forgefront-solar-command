@@ -1,0 +1,12 @@
+DCE_V3_server.js
+DCE_V3_server.test.js
+solar_call_engine.test.js
+DCE_V3_SERVER_CONFIG_EXAMPLE.txt
+START_DCE_V3.bat
+START_DCE_V3.ps1
+README*.md
+DCE_V3_READ_ME_FIRST.txt
+*.patch
+*.zip
+dce_v3_state.json
+dce_v3_access.json

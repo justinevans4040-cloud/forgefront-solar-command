@@ -1,0 +1,12 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {createAutosaveController,pickRepProfile,createCallTimer,buildBillRequestText,buildAppointmentSummary,getSunroofAction}=require('./solar_operator_runtime');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+test('blank lead does not autosave',async()=>{const writes=[];const c=createAutosaveController({save:async s=>writes.push(s),debounceMs:5});c.markDirty({lead:{}});await sleep(15);assert.equal(writes.length,0);assert.equal(c.status(),'AUTO-SAVE READY')});
+test('edit burst coalesces to one save',async()=>{const writes=[];const c=createAutosaveController({save:async s=>writes.push(s),debounceMs:5});c.markDirty({lead:{name:'A'}});c.markDirty({lead:{name:'A',phone:'1'}});await sleep(20);assert.equal(writes.length,1);assert.equal(writes[0].lead.phone,'1');assert.equal(c.status(),'SAVED')});
+test('save failure stays dirty and retry succeeds',async()=>{let n=0;const c=createAutosaveController({save:async()=>{n++;if(n===1)throw Error('offline')},debounceMs:5});c.markDirty({lead:{name:'A'}});await sleep(15);assert.equal(c.status(),'SAVE ERROR');await c.flush();assert.equal(c.status(),'SAVED');assert.equal(n,2)});
+test('rep profile excludes lead fields',()=>assert.deepEqual(pickRepProfile({repName:'J',repId:'1',approvedCompany:'DCE',identityConfirmed:true,lead:{name:'X'}}),{repName:'J',repId:'1',approvedCompany:'DCE',identityConfirmed:true}));
+test('timer ignores repeat starts and freezes',()=>{let now=0;const t=createCallTimer(()=>now);t.start();now=1000;t.start();assert.equal(t.elapsedMs(),1000);t.stop();now=9000;assert.equal(t.elapsedMs(),1000);t.reset();assert.equal(t.elapsedMs(),0)});
+test('bill text invents no company/sender',()=>{const x=buildBillRequestText({lead:{name:'Nancy Smith'}});assert.match(x,/^Nancy, when/);assert.doesNotMatch(x,/\b(?:DCE|company|rep)\b/i)});
+test('handoff omits empty fields and flags incomplete',()=>{const x=buildAppointmentSummary({lead:{name:'A'},appointment:{type:'Zoom',date:'2026-08-23'}});assert.match(x,/INCOMPLETE APPOINTMENT/);assert.doesNotMatch(x,/Time:/)});
+test('Sunroof disabled without exact address',()=>{assert.equal(getSunroofAction({lead:{}}).enabled,false);assert.deepEqual(getSunroofAction({lead:{address:'123 Main'}}),{enabled:true,address:'123 Main',url:'https://sunroof.withgoogle.com/'})});

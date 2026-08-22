@@ -1,0 +1,1806 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DCE Solar // Command</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root{
+  --bg:#050912;
+  --bg2:#08101d;
+  --panel:rgba(14,23,38,.78);
+  --panel2:rgba(18,30,49,.88);
+  --line:rgba(255,255,255,.075);
+
+  --text:#f6f8fb;
+  --muted:#7f91a8;
+
+  --blue:#4da3ff;
+  --blue2:#2563eb;
+  --orange:#ff7a1a;
+  --orange2:#ff9d42;
+  --green:#4ade80;
+  --red:#fb7185;
+  --yellow:#fbbf24;
+
+  --radius:18px;
+  --shadow:0 24px 70px rgba(0,0,0,.38);
+}
+
+*{box-sizing:border-box}
+
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  background:
+    radial-gradient(circle at 72% 15%,rgba(37,99,235,.15),transparent 29%),
+    radial-gradient(circle at 18% 84%,rgba(255,122,26,.08),transparent 28%),
+    linear-gradient(145deg,#04070d,#07101c 52%,#050912);
+  color:var(--text);
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+}
+
+body{
+  overflow:hidden;
+}
+
+button,input,select,textarea{
+  font:inherit;
+}
+
+button{
+  cursor:pointer;
+}
+
+button:focus,input:focus,select:focus,textarea:focus{
+  outline:none;
+}
+
+.bg-grid{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.16;
+  background-image:
+    linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:38px 38px;
+  mask-image:linear-gradient(to bottom,#000,transparent 90%);
+}
+
+.topbar{
+  height:70px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  padding:0 22px;
+  border-bottom:1px solid var(--line);
+  background:rgba(5,10,18,.78);
+  backdrop-filter:blur(22px);
+  position:relative;
+  z-index:10;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:230px;
+}
+
+.logoMark{
+  width:38px;
+  height:38px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  font-family:"Space Grotesk";
+  font-weight:700;
+  font-size:13px;
+  color:white;
+  background:
+    linear-gradient(135deg,var(--blue2),#1d4ed8 52%,var(--orange));
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.08),
+    0 10px 35px rgba(37,99,235,.28);
+}
+
+.logoText{
+  line-height:1.05;
+}
+
+.logoText strong{
+  display:block;
+  font-family:"Space Grotesk";
+  font-size:15px;
+  letter-spacing:.04em;
+}
+
+.logoText span{
+  display:block;
+  margin-top:4px;
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:.16em;
+}
+
+.navTabs{
+  display:flex;
+  gap:6px;
+  padding:5px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.025);
+  border-radius:13px;
+}
+
+.tab{
+  border:0;
+  color:#8da0b7;
+  background:transparent;
+  border-radius:9px;
+  padding:9px 14px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.08em;
+}
+
+.tab.active{
+  color:#fff;
+  background:linear-gradient(135deg,rgba(37,99,235,.88),rgba(29,78,216,.8));
+  box-shadow:0 8px 24px rgba(37,99,235,.22);
+}
+
+.topStatus{
+  display:flex;
+  gap:7px;
+  align-items:center;
+}
+
+.statusChip{
+  height:32px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:0 11px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.025);
+  border-radius:999px;
+  font-size:10px;
+  color:#9eb0c4;
+  font-weight:700;
+}
+
+.statusDot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 13px rgba(74,222,128,.7);
+}
+
+.spacer{flex:1}
+
+.dceButton{
+  height:38px;
+  border:1px solid rgba(255,255,255,.09);
+  background:rgba(255,255,255,.035);
+  color:#dce7f3;
+  padding:0 14px;
+  border-radius:11px;
+  font-size:11px;
+  font-weight:700;
+}
+
+.dceButton:hover{
+  background:rgba(255,255,255,.07);
+}
+
+.workspace{
+  height:calc(100vh - 70px);
+  display:grid;
+  grid-template-columns:305px minmax(520px,1fr) 325px;
+  gap:12px;
+  padding:12px;
+  position:relative;
+  z-index:2;
+}
+
+.rail,.main{
+  min-height:0;
+}
+
+.rail{
+  overflow:auto;
+  scrollbar-width:thin;
+  scrollbar-color:#24364e transparent;
+}
+
+.glass{
+  background:
+    linear-gradient(180deg,rgba(17,28,45,.82),rgba(9,17,29,.82));
+  border:1px solid var(--line);
+  backdrop-filter:blur(18px);
+  box-shadow:var(--shadow);
+}
+
+.card{
+  border-radius:var(--radius);
+  margin-bottom:10px;
+}
+
+.cardHead{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 14px 10px;
+}
+
+.cardTitle{
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.12em;
+  color:#a7b5c6;
+  text-transform:uppercase;
+}
+
+.cardSub{
+  font-size:10px;
+  color:#586c84;
+}
+
+.cardBody{
+  padding:0 14px 14px;
+}
+
+.field{
+  margin-top:10px;
+}
+
+.field label{
+  display:block;
+  margin:0 0 5px 2px;
+  color:#71869e;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+
+.field input,
+.field select,
+.field textarea{
+  width:100%;
+  border:1px solid rgba(255,255,255,.07);
+  background:rgba(1,8,16,.62);
+  color:#edf4ff;
+  border-radius:10px;
+  padding:10px 11px;
+  transition:.18s ease;
+}
+
+.field input:hover,
+.field select:hover,
+.field textarea:hover{
+  border-color:rgba(77,163,255,.24);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus{
+  border-color:rgba(77,163,255,.64);
+  box-shadow:0 0 0 3px rgba(77,163,255,.09);
+}
+
+.field textarea{
+  min-height:66px;
+  resize:vertical;
+}
+
+.two{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.compactDetails{
+  overflow:hidden;
+}
+
+.compactDetails summary{
+  list-style:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px;
+  cursor:pointer;
+}
+
+.compactDetails summary::-webkit-details-marker{display:none}
+
+.compactDetails summary:after{
+  content:"+";
+  color:#67809c;
+  font-weight:500;
+}
+
+.compactDetails[open] summary:after{
+  content:"—";
+}
+
+.btnRow{
+  display:flex;
+  gap:7px;
+}
+
+.smallBtn{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:#b8c7d7;
+  border-radius:9px;
+  padding:7px 9px;
+  font-size:10px;
+  font-weight:800;
+}
+
+.primaryBtn{
+  background:linear-gradient(135deg,var(--blue2),#1d4ed8);
+  color:white;
+  border-color:transparent;
+}
+
+.main{
+  overflow:auto;
+  scrollbar-width:thin;
+  scrollbar-color:#24364e transparent;
+}
+
+.liveHero{
+  min-height:325px;
+  border-radius:22px;
+  position:relative;
+  overflow:hidden;
+  padding:25px;
+  margin-bottom:12px;
+  background:
+    radial-gradient(circle at 92% 10%,rgba(77,163,255,.23),transparent 30%),
+    radial-gradient(circle at 8% 90%,rgba(255,122,26,.09),transparent 28%),
+    linear-gradient(145deg,rgba(15,28,49,.95),rgba(6,14,25,.96));
+  border:1px solid rgba(77,163,255,.18);
+  box-shadow:
+    inset 0 1px rgba(255,255,255,.03),
+    0 25px 80px rgba(0,0,0,.33);
+}
+
+.liveHero:before{
+  content:"";
+  position:absolute;
+  width:210px;
+  height:210px;
+  border-radius:50%;
+  right:-50px;
+  top:-65px;
+  border:1px solid rgba(77,163,255,.16);
+  box-shadow:
+    0 0 0 34px rgba(77,163,255,.025),
+    0 0 0 70px rgba(77,163,255,.017);
+}
+
+.heroTop{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:relative;
+  z-index:2;
+}
+
+.liveLabel{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:#8eb5e9;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.18em;
+}
+
+.livePulse{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--orange);
+  box-shadow:0 0 18px rgba(255,122,26,.75);
+  animation:pulse 1.7s infinite;
+}
+
+@keyframes pulse{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.75);opacity:.55}
+}
+
+.heroStage{
+  font-family:"Space Grotesk";
+  font-size:38px;
+  font-weight:700;
+  letter-spacing:-.035em;
+  margin:40px 0 7px;
+  position:relative;
+  z-index:2;
+}
+
+.heroObjective{
+  color:#7790ab;
+  font-size:13px;
+  position:relative;
+  z-index:2;
+}
+
+.scriptBlock{
+  position:relative;
+  z-index:2;
+  margin-top:26px;
+  padding:20px;
+  border-radius:15px;
+  background:rgba(1,8,16,.56);
+  border:1px solid rgba(255,255,255,.075);
+}
+
+.scriptLabel{
+  color:var(--orange2);
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.18em;
+  margin-bottom:10px;
+}
+
+.scriptText{
+  font-family:"Space Grotesk";
+  font-size:20px;
+  line-height:1.46;
+  font-weight:500;
+  max-width:900px;
+  color:#f7faff;
+}
+
+.warning{
+  margin-top:12px;
+  padding:10px 12px;
+  border-radius:10px;
+  color:#ffd991;
+  font-size:11px;
+  background:rgba(251,191,36,.06);
+  border:1px solid rgba(251,191,36,.14);
+}
+
+.stageTrack{
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+  margin:0 0 12px;
+}
+
+.stagePill{
+  flex:1;
+  min-width:58px;
+  text-align:center;
+  padding:8px 5px;
+  border-radius:9px;
+  border:1px solid var(--line);
+  color:#53687f;
+  background:rgba(255,255,255,.02);
+  font-size:8px;
+  font-weight:900;
+  letter-spacing:.06em;
+}
+
+.stagePill.active{
+  background:linear-gradient(135deg,rgba(37,99,235,.24),rgba(77,163,255,.1));
+  color:#9cc8ff;
+  border-color:rgba(77,163,255,.35);
+  box-shadow:inset 0 0 18px rgba(77,163,255,.05);
+}
+
+.actionArea{
+  border-radius:18px;
+  padding:15px;
+  margin-bottom:12px;
+}
+
+.sectionLabel{
+  font-size:10px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:#71869c;
+  font-weight:900;
+  margin-bottom:12px;
+}
+
+.actionGrid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+
+.actionBtn{
+  min-height:58px;
+  text-align:left;
+  border:1px solid rgba(77,163,255,.16);
+  color:#cfe4ff;
+  background:
+    linear-gradient(145deg,rgba(37,99,235,.11),rgba(255,255,255,.02));
+  border-radius:13px;
+  padding:12px 13px;
+  font-size:11px;
+  font-weight:700;
+  transition:.18s ease;
+}
+
+.actionBtn:hover{
+  transform:translateY(-1px);
+  border-color:rgba(77,163,255,.42);
+  background:rgba(37,99,235,.16);
+}
+
+.actionBtn.danger{
+  border-color:rgba(251,113,133,.18);
+  color:#ffbec8;
+  background:rgba(251,113,133,.06);
+}
+
+.notesCard{
+  padding:15px;
+  border-radius:18px;
+}
+
+.notesCard textarea{
+  width:100%;
+  min-height:100px;
+  background:rgba(1,8,16,.52);
+  border:1px solid var(--line);
+  color:#eaf2fb;
+  padding:12px;
+  border-radius:12px;
+  resize:vertical;
+}
+
+.metric{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:11px 0;
+  border-bottom:1px solid rgba(255,255,255,.055);
+}
+
+.metric:last-child{
+  border-bottom:0;
+}
+
+.metric span{
+  font-size:10px;
+  color:#71869a;
+}
+
+.metric strong{
+  font-size:11px;
+}
+
+.good{color:var(--green)}
+.warn{color:var(--yellow)}
+.bad{color:var(--red)}
+
+.readinessGauge{
+  height:7px;
+  background:rgba(255,255,255,.05);
+  border-radius:999px;
+  overflow:hidden;
+  margin:5px 0 14px;
+}
+
+.readinessGauge div{
+  height:100%;
+  width:0%;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--blue2),var(--blue),var(--orange));
+  transition:.3s ease;
+}
+
+.signal{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  margin-top:9px;
+  padding:10px;
+  border-radius:11px;
+  background:rgba(255,255,255,.022);
+}
+
+.signalDot{
+  margin-top:5px;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--orange);
+}
+
+.signalText{
+  font-size:10px;
+  color:#879aaf;
+  line-height:1.45;
+}
+
+.unresolvedTag{
+  display:inline-flex;
+  margin:3px 3px 3px 0;
+  padding:5px 8px;
+  border-radius:999px;
+  font-size:9px;
+  color:#ffcf9e;
+  border:1px solid rgba(255,122,26,.18);
+  background:rgba(255,122,26,.055);
+}
+
+.queue{
+  display:none;
+  height:calc(100vh - 70px);
+  overflow:auto;
+  padding:18px;
+  position:relative;
+  z-index:2;
+}
+
+.queue.active{display:block}
+.workspace.hidden{display:none}
+
+.queueHeader{
+  display:flex;
+  align-items:center;
+  margin-bottom:16px;
+}
+
+.queueHeader h1{
+  font-family:"Space Grotesk";
+  font-size:28px;
+  margin:0;
+}
+
+.board{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(225px,1fr));
+  gap:10px;
+  min-width:1180px;
+}
+
+.pipelineCol{
+  min-height:520px;
+  border-radius:16px;
+  border:1px solid var(--line);
+  background:rgba(9,17,29,.76);
+  padding:10px;
+}
+
+.pipelineHead{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:4px 3px 11px;
+  font-size:10px;
+  color:#8397ae;
+  font-weight:800;
+  letter-spacing:.1em;
+}
+
+.count{
+  background:rgba(255,255,255,.05);
+  color:#c5d2df;
+  border-radius:999px;
+  padding:3px 7px;
+}
+
+.leadCard{
+  border:1px solid rgba(255,255,255,.065);
+  background:linear-gradient(145deg,rgba(18,31,50,.87),rgba(9,17,29,.88));
+  border-radius:13px;
+  padding:12px;
+  margin-bottom:8px;
+}
+
+.leadCard strong{
+  display:block;
+  font-size:12px;
+}
+
+.leadMeta{
+  margin-top:5px;
+  color:#657a92;
+  font-size:9px;
+}
+
+.openLead{
+  width:100%;
+  margin-top:10px;
+  border:0;
+  border-radius:9px;
+  padding:7px;
+  background:rgba(37,99,235,.14);
+  color:#93c5fd;
+  font-size:9px;
+  font-weight:900;
+}
+
+@media(max-width:1180px){
+  .workspace{
+    grid-template-columns:285px 1fr;
+  }
+  .rightRail{display:none}
+}
+
+@media(max-width:820px){
+  body{overflow:auto}
+  .workspace{
+    height:auto;
+    display:block;
+  }
+  .rail,.main{
+    overflow:visible;
+  }
+  .topStatus{display:none}
+  .logo{min-width:auto}
+  .logoText span{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<script id="DCE_FULL_CLEAN_SLATE_WIPE">
+(async () => {
+
+    const q = new URLSearchParams(location.search);
+
+    if (q.get("fullwipe") !== "1") return;
+
+    try {
+        localStorage.clear();
+    } catch(e) {}
+
+    try {
+        sessionStorage.clear();
+    } catch(e) {}
+
+    try {
+        if (indexedDB.databases) {
+            const dbs = await indexedDB.databases();
+
+            for (const db of dbs) {
+                if (db.name) {
+                    try {
+                        indexedDB.deleteDatabase(db.name);
+                    } catch(e) {}
+                }
+            }
+        }
+    } catch(e) {}
+
+    try {
+        if ("caches" in window) {
+            const names = await caches.keys();
+
+            for (const name of names) {
+                await caches.delete(name);
+            }
+        }
+    } catch(e) {}
+
+    history.replaceState(
+        {},
+        "",
+        location.pathname + "?clean=" + Date.now()
+    );
+
+    setTimeout(() => location.reload(), 250);
+
+})();
+</script>
+
+
+
+
+
+
+
+<div class="bg-grid"></div>
+
+<header class="topbar">
+  <div class="logo">
+    <div class="logoMark">DCE</div>
+    <div class="logoText">
+      <strong>SOLAR COMMAND</strong>
+      <span>FIELD SALES OPERATIONS</span>
+    </div>
+  </div>
+
+  <div class="navTabs">
+    <button id="liveTab" class="tab active">LIVE CALL</button>
+    <button id="queueTab" class="tab">PIPELINE</button>
+  </div>
+
+  <div class="topStatus">
+    <div class="statusChip">
+      <span class="statusDot"></span>
+      ENGINE ONLINE
+    </div>
+
+    <div class="statusChip" id="stageTop">OPEN</div>
+    <div class="statusChip" id="leadTop">NO LEAD</div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <button class="dceButton"
+          onclick="location.href='/DCE_Command_Center_V3.html'">
+    ← DCE COMMAND
+  </button>
+</header>
+
+
+<div id="workspace" class="workspace">
+
+  <!-- LEFT -->
+  <aside class="rail">
+
+    <section class="glass card">
+      <div class="cardHead">
+        <div>
+          <div class="cardTitle">Active Lead</div>
+          <div class="cardSub">Homeowner profile</div>
+        </div>
+        <div class="btnRow">
+          <button id="newLead" class="smallBtn">NEW</button>
+          <button id="saveLead" class="smallBtn primaryBtn">SAVE</button>
+        </div>
+      </div>
+
+      <div class="cardBody">
+        <div class="field">
+          <label>Homeowner</label>
+          <input id="leadName" placeholder="Name">
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <label>Phone</label>
+            <input id="phone">
+          </div>
+
+          <div class="field">
+            <label>Utility</label>
+            <select id="utility">
+              <option></option>
+              <option>ComEd</option>
+              <option>Ameren</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Email</label>
+          <input id="email">
+        </div>
+
+        <div class="field">
+          <label>Property Address</label>
+          <input id="address">
+        </div>
+      </div>
+    </section>
+
+
+    <details class="glass card compactDetails" open>
+      <summary>
+        <span class="cardTitle">Qualification</span>
+      </summary>
+
+      <div class="cardBody">
+        <div class="two">
+          <div class="field">
+            <label>Highest Bill</label>
+            <input id="highestBill">
+          </div>
+
+          <div class="field">
+            <label>Average Bill</label>
+            <input id="averageBill">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Sun / Shade</label>
+          <input id="sunExposure">
+        </div>
+
+        <div class="field">
+          <label>Future Load / EV</label>
+          <input id="futureLoad">
+        </div>
+      </div>
+    </details>
+
+
+    <details class="glass card compactDetails">
+      <summary>
+        <span class="cardTitle">Roof Intelligence</span>
+      </summary>
+
+      <div class="cardBody">
+        <div class="two">
+          <div class="field">
+            <label>Roof Age</label>
+            <input id="roofAgeYears">
+          </div>
+
+          <div class="field">
+            <label>Installer</label>
+            <input id="roofInstaller">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Roof / Warranty Notes</label>
+          <textarea id="roofConcern"></textarea>
+        </div>
+      </div>
+    </details>
+
+
+    <details class="glass card compactDetails">
+      <summary>
+        <span class="cardTitle">Appointment</span>
+      </summary>
+
+      <div class="cardBody">
+        <div class="field">
+          <label>Appointment Type</label>
+          <select id="appointmentType">
+            <option></option>
+            <option>Phone</option>
+            <option>Zoom</option>
+            <option>In-person</option>
+          </select>
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <label>Date</label>
+            <input id="appointmentDate" type="date">
+          </div>
+
+          <div class="field">
+            <label>Time</label>
+            <input id="appointmentTime" type="time">
+          </div>
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <label>Bill</label>
+            <select id="billReceived">
+              <option></option>
+              <option value="true">Received</option>
+              <option value="false">Needed</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Verification</label>
+            <select id="verificationStatus">
+              <option></option>
+              <option>Pending</option>
+              <option>Complete</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </details>
+
+
+    <details class="glass card compactDetails">
+      <summary>
+        <span class="cardTitle">Rep Identity</span>
+      </summary>
+
+      <div class="cardBody">
+        <div class="two">
+          <div class="field">
+            <label>Rep Name</label>
+            <input id="repName">
+          </div>
+
+          <div class="field">
+            <label>Rep ID</label>
+            <input id="repId">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Approved Company / Vendor</label>
+          <input id="companyIdentity">
+        </div>
+
+        <div class="field">
+          <label style="display:flex;align-items:center;gap:7px;text-transform:none">
+            <input
+              type="checkbox"
+              id="companyIdentityApproved"
+              style="width:auto">
+            Approved identity confirmed
+          </label>
+        </div>
+      </div>
+    </details>
+
+  </aside>
+
+
+  <!-- CENTER -->
+  <main class="main">
+
+    <div id="flow" class="stageTrack"></div>
+
+    <section class="liveHero">
+
+      <div class="heroTop">
+        <div class="liveLabel">
+          <span class="livePulse"></span>
+          LIVE CALL GUIDANCE
+        </div>
+
+        <div id="heroBranch" class="statusChip">STANDARD FLOW</div>
+      </div>
+
+      <div id="stageTitle" class="heroStage">OPEN</div>
+      <div id="objective" class="heroObjective"></div>
+
+      <div class="scriptBlock">
+        <div class="scriptLabel">SAY THIS NEXT</div>
+        <div id="sayLine" class="scriptText"></div>
+      </div>
+
+      <div id="warning" class="warning" style="display:none"></div>
+
+    </section>
+
+
+    <section class="glass actionArea">
+      <div class="sectionLabel">Homeowner response / next move</div>
+      <div id="actions" class="actionGrid"></div>
+    </section>
+
+
+    <section class="glass notesCard">
+      <div class="sectionLabel">Closer notes</div>
+      <textarea
+        id="notes"
+        placeholder="Capture objections, motivation, household details, roof notes, timing, or anything the closer needs..."
+      ></textarea>
+    </section>
+
+  </main>
+
+
+  <!-- RIGHT -->
+  <aside class="rail rightRail">
+
+    <section class="glass card">
+      <div class="cardHead">
+        <div>
+          <div class="cardTitle">Call Readiness</div>
+          <div id="readyPercent" class="cardSub">0% complete</div>
+        </div>
+      </div>
+
+      <div class="cardBody">
+        <div class="readinessGauge">
+          <div id="gaugeFill"></div>
+        </div>
+
+        <div class="metric">
+          <span>Contact</span>
+          <strong id="rContact"></strong>
+        </div>
+
+        <div class="metric">
+          <span>Usage</span>
+          <strong id="rUsage"></strong>
+        </div>
+
+        <div class="metric">
+          <span>Roof</span>
+          <strong id="rRoof"></strong>
+        </div>
+
+        <div class="metric">
+          <span>Appointment</span>
+          <strong id="rAppt"></strong>
+        </div>
+
+        <div class="metric">
+          <span>Utility Bill</span>
+          <strong id="rBill"></strong>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="glass card">
+      <div class="cardHead">
+        <div>
+          <div class="cardTitle">Call Intelligence</div>
+          <div class="cardSub">Live engine state</div>
+        </div>
+      </div>
+
+      <div class="cardBody">
+        <div class="metric">
+          <span>Stage</span>
+          <strong id="intelStage">OPEN</strong>
+        </div>
+
+        <div class="metric">
+          <span>Branch</span>
+          <strong id="intelBranch">—</strong>
+        </div>
+
+        <div class="metric">
+          <span>Disposition</span>
+          <strong id="intelDisposition">—</strong>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="glass card">
+      <div class="cardHead">
+        <div>
+          <div class="cardTitle">Open Issues</div>
+          <div class="cardSub">Needs resolution</div>
+        </div>
+      </div>
+
+      <div class="cardBody">
+        <div id="unresolved"></div>
+      </div>
+    </section>
+
+
+    <section class="glass card">
+      <div class="cardHead">
+        <div>
+          <div class="cardTitle">Claim Guardrails</div>
+          <div class="cardSub">Verified facts only</div>
+        </div>
+      </div>
+
+      <div class="cardBody">
+        <div class="signal">
+          <span class="signalDot"></span>
+          <div class="signalText">
+            Savings, transfer terms, roof warranty, funding,
+            escalators and payment claims stay gated until supported
+            by approved current materials.
+          </div>
+        </div>
+
+        <div class="signal">
+          <span class="signalDot" style="background:var(--blue)"></span>
+          <div class="signalText">
+            Technical questions that cannot be verified are captured
+            for specialist follow-up instead of improvised answers.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </aside>
+
+</div>
+
+
+<div id="queuePage" class="queue">
+
+  <div class="queueHeader">
+    <div>
+      <h1>Solar Pipeline</h1>
+      <div style="color:#637991;font-size:11px;margin-top:4px">
+        Active sales opportunities
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="btnRow">
+      <button id="queueNew" class="dceButton">NEW LEAD</button>
+      <button id="queueRefresh" class="dceButton">REFRESH</button>
+    </div>
+  </div>
+
+  <div id="board" class="board"></div>
+
+</div>
+
+
+<script src="/solar_call_engine.js"></script>
+
+<script>
+const E = window.SolarCallEngine;
+
+const STAGES = [
+  "OPEN",
+  "EXPLAIN",
+  "QUALIFY",
+  "OBJECTION",
+  "SAVINGS_BRIDGE",
+  "APPOINTMENT",
+  "BILL_REQUEST",
+  "VERIFICATION",
+  "COMPLETE",
+  "TERMINATED"
+];
+
+const F = [
+  "repName",
+  "repId",
+  "companyIdentity",
+  "companyIdentityApproved",
+  "leadName",
+  "phone",
+  "email",
+  "address",
+  "utility",
+  "highestBill",
+  "averageBill",
+  "sunExposure",
+  "futureLoad",
+  "roofAgeYears",
+  "roofInstaller",
+  "roofConcern",
+  "appointmentType",
+  "appointmentDate",
+  "appointmentTime",
+  "billReceived",
+  "verificationStatus",
+  "notes"
+];
+
+const $ = id => document.getElementById(id);
+
+const esc = v => String(v ?? "").replace(
+  /[&<>"']/g,
+  c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c])
+);
+
+let session = null;
+let leadId = "";
+
+
+function val(k){
+  const e = $(k);
+
+  if(e.type === "checkbox"){
+    return e.checked;
+  }
+
+  if(k === "billReceived"){
+    if(e.value === "true") return true;
+    if(e.value === "false") return false;
+  }
+
+  return e.value;
+}
+
+
+function setv(k,v){
+  const e = $(k);
+
+  if(e.type === "checkbox"){
+    e.checked = !!v;
+    return;
+  }
+
+  if(k === "billReceived" && typeof v === "boolean"){
+    e.value = v ? "true" : "false";
+    return;
+  }
+
+  e.value = v ?? "";
+}
+
+
+function data(){
+  const o = {};
+  F.forEach(k => o[k] = val(k));
+  return o;
+}
+
+
+async function readState(){
+  const r = await fetch("/api/state",{
+    cache:"no-store"
+  });
+
+  if(!r.ok){
+    throw new Error("State read failed");
+  }
+
+  const s = await r.json();
+
+  s.solarSales ||= {
+    leads:[],
+    sessions:[]
+  };
+
+  s.solarSales.leads ||= [];
+  s.solarSales.sessions ||= [];
+
+  return s;
+}
+
+
+async function writeState(s){
+  s.meta ||= {};
+  s.meta.revision = Number(s.meta.revision || 0) + 1;
+  s.meta.updatedAt = new Date().toISOString();
+
+  const r = await fetch("/api/state",{
+    method:"PUT",
+    headers:{
+      "Content-Type":"application/json"
+    },
+    body:JSON.stringify(s)
+  });
+
+  if(!r.ok){
+    throw new Error("State write failed");
+  }
+}
+
+
+function sync(){
+  if(!session) return;
+
+  const d = data();
+
+  session.repName = d.repName;
+  session.repId = d.repId;
+
+  session.data = {
+    ...(session.data || {}),
+    ...d
+  };
+}
+
+
+function readiness(id,ok){
+  const e = $(id);
+
+  e.textContent = ok ? "READY" : "NEEDED";
+  e.className = ok ? "good" : "warn";
+
+  return ok ? 1 : 0;
+}
+
+
+function render(){
+  if(!session) return;
+
+  sync();
+
+  $("flow").innerHTML = STAGES.map(
+    s => `
+      <div class="stagePill ${session.stage === s ? "active" : ""}">
+        ${s.replace("_"," ")}
+      </div>
+    `
+  ).join("");
+
+
+  const g = E.getGuidance(session,{
+    repName:val("repName"),
+    repId:val("repId"),
+    leadName:val("leadName"),
+    companyIdentity:val("companyIdentity"),
+    companyIdentityApproved:val("companyIdentityApproved")
+  });
+
+
+  $("stageTitle").textContent =
+    (g.stage || session.stage).replace("_"," ");
+
+  $("objective").textContent =
+    g.objective || "";
+
+  $("sayLine").textContent =
+    g.recommendedLine || "";
+
+  $("stageTop").textContent =
+    session.stage.replace("_"," ");
+
+  $("leadTop").textContent =
+    val("leadName") || "NO LEAD";
+
+  $("intelStage").textContent =
+    session.stage.replace("_"," ");
+
+  $("intelBranch").textContent =
+    session.branch || "—";
+
+  $("intelDisposition").textContent =
+    session.disposition || "—";
+
+  $("heroBranch").textContent =
+    session.branch || "STANDARD FLOW";
+
+
+  if(g.warning){
+    $("warning").style.display = "block";
+    $("warning").textContent = g.warning;
+  }
+  else{
+    $("warning").style.display = "none";
+  }
+
+
+  $("actions").innerHTML = (g.actions || []).map(
+    a => `
+      <button
+        class="actionBtn ${a.id === "do_not_contact" ? "danger" : ""}"
+        data-action="${esc(a.id)}">
+        ${esc(a.label)}
+      </button>
+    `
+  ).join("");
+
+
+  document.querySelectorAll("[data-action]").forEach(
+    b => b.onclick = async () => {
+      sync();
+
+      session = E.applyEvent(
+        session,
+        b.dataset.action,
+        data()
+      );
+
+      render();
+      await save();
+    }
+  );
+
+
+  $("unresolved").innerHTML =
+    (session.unresolved || []).length
+      ? session.unresolved.map(
+          x => `<span class="unresolvedTag">${esc(x)}</span>`
+        ).join("")
+      : `<div style="color:#647990;font-size:10px">No unresolved issues.</div>`;
+
+
+  const r1 = readiness(
+    "rContact",
+    !!(val("leadName") && val("phone"))
+  );
+
+  const r2 = readiness(
+    "rUsage",
+    !!(val("highestBill") && val("averageBill"))
+  );
+
+  const r3 = readiness(
+    "rRoof",
+    !!(val("roofConcern") || val("roofAgeYears"))
+  );
+
+  const r4 = readiness(
+    "rAppt",
+    !!(
+      val("appointmentDate") &&
+      val("appointmentTime") &&
+      val("appointmentType")
+    )
+  );
+
+  const r5 = readiness(
+    "rBill",
+    val("billReceived") === true
+  );
+
+  const score = Math.round(
+    ((r1+r2+r3+r4+r5) / 5) * 100
+  );
+
+  $("readyPercent").textContent =
+    score + "% complete";
+
+  $("gaugeFill").style.width =
+    score + "%";
+}
+
+
+function fresh(){
+  leadId = "";
+
+  F.forEach(k => {
+    setv(
+      k,
+      k === "companyIdentityApproved"
+        ? false
+        : ""
+    );
+  });
+
+  session = E.createSession({});
+  render();
+}
+
+
+async function save(){
+  sync();
+
+  const s = await readState();
+
+  if(!leadId){
+    leadId = "lead_" + Date.now();
+  }
+
+  const d = data();
+
+  const lead = {
+    id:leadId,
+    ...d,
+    stage:session.stage,
+    branch:session.branch || "",
+    disposition:session.disposition || "",
+    unresolved:session.unresolved || [],
+    sessionId:session.id,
+    updatedAt:new Date().toISOString()
+  };
+
+  const li = s.solarSales.leads.findIndex(
+    x => x.id === leadId
+  );
+
+  if(li >= 0){
+    s.solarSales.leads[li] = lead;
+  }
+  else{
+    s.solarSales.leads.unshift(lead);
+  }
+
+
+  const si = s.solarSales.sessions.findIndex(
+    x => x.id === session.id
+  );
+
+  if(si >= 0){
+    s.solarSales.sessions[si] = session;
+  }
+  else{
+    s.solarSales.sessions.unshift(session);
+  }
+
+  await writeState(s);
+}
+
+
+function bucket(l){
+
+  if(l.stage === "TERMINATED"){
+    return "DNC";
+  }
+
+  if([
+    "APPOINTMENT",
+    "BILL_REQUEST",
+    "VERIFICATION",
+    "COMPLETE"
+  ].includes(l.stage)){
+    return "APPOINTMENT";
+  }
+
+  if([
+    "QUALIFY",
+    "SAVINGS_BRIDGE"
+  ].includes(l.stage)){
+    return "QUALIFIED";
+  }
+
+  if([
+    "EXPLAIN",
+    "OBJECTION"
+  ].includes(l.stage)){
+    return "CONTACTED";
+  }
+
+  return "NEW";
+}
+
+
+async function renderBoard(){
+
+  const s = await readState();
+  const leads = s.solarSales.leads || [];
+
+  const names = [
+    "NEW",
+    "CONTACTED",
+    "QUALIFIED",
+    "APPOINTMENT",
+    "DNC"
+  ];
+
+  $("board").innerHTML = names.map(
+    name => {
+
+      const subset = leads.filter(
+        l => bucket(l) === name
+      );
+
+      return `
+        <section class="pipelineCol">
+
+          <div class="pipelineHead">
+            <span>${name}</span>
+            <span class="count">${subset.length}</span>
+          </div>
+
+          ${
+            subset.length
+              ? subset.map(
+                  l => `
+                    <div class="leadCard">
+
+                      <strong>
+                        ${esc(l.leadName || "Unnamed homeowner")}
+                      </strong>
+
+                      <div class="leadMeta">
+                        ${esc(l.phone || "")}
+                      </div>
+
+                      <div class="leadMeta">
+                        ${esc(l.utility || "")}
+                        ·
+                        ${esc(l.stage || "OPEN")}
+                      </div>
+
+                      <button
+                        class="openLead"
+                        data-open="${esc(l.id)}">
+                        OPEN LEAD
+                      </button>
+
+                    </div>
+                  `
+                ).join("")
+              : `
+                <div style="
+                  color:#52667c;
+                  font-size:10px;
+                  padding:8px 3px">
+                  No leads
+                </div>
+              `
+          }
+
+        </section>
+      `;
+    }
+  ).join("");
+
+
+  document.querySelectorAll("[data-open]").forEach(
+    b => b.onclick = () => openLead(b.dataset.open)
+  );
+}
+
+
+async function openLead(id){
+
+  const s = await readState();
+
+  const l = s.solarSales.leads.find(
+    x => x.id === id
+  );
+
+  if(!l) return;
+
+  leadId = id;
+
+  F.forEach(k => setv(k,l[k]));
+
+  session =
+    s.solarSales.sessions.find(
+      x => x.id === l.sessionId
+    ) ||
+    E.createSession({
+      leadId:id,
+      repName:l.repName || "",
+      repId:l.repId || ""
+    });
+
+  showLive();
+  render();
+}
+
+
+function showLive(){
+
+  $("workspace").classList.remove("hidden");
+  $("queuePage").classList.remove("active");
+
+  $("liveTab").classList.add("active");
+  $("queueTab").classList.remove("active");
+}
+
+
+function showQueue(){
+
+  $("workspace").classList.add("hidden");
+  $("queuePage").classList.add("active");
+
+  $("liveTab").classList.remove("active");
+  $("queueTab").classList.add("active");
+
+  renderBoard();
+}
+
+
+$("liveTab").onclick = showLive;
+$("queueTab").onclick = showQueue;
+
+$("newLead").onclick = fresh;
+
+$("saveLead").onclick =
+  () => save().catch(
+    e => alert(e.message)
+  );
+
+$("queueNew").onclick =
+  () => {
+    fresh();
+    showLive();
+  };
+
+$("queueRefresh").onclick =
+  renderBoard;
+
+
+F.forEach(k => {
+
+  $(k).addEventListener(
+    "input",
+    render
+  );
+
+  $(k).addEventListener(
+    "change",
+    render
+  );
+
+});
+
+
+fresh();
+</script>
+
+</body>
+</html>
