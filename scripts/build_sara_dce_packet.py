@@ -186,9 +186,12 @@ def main() -> None:
     OUT.write_text(html, encoding="utf-8")
     print("packet", OUT)
     tok = ensure_invite()
-    print("portal_token", tok)
-    (SCRIPTS / "sara_portal_token.txt").write_text(tok, encoding="utf-8")
-    (SCRIPTS / "SARA_SEND.txt").write_text(
+    print("portal_invite_ready")
+    token_path = SCRIPTS / "sara_portal_token.txt"
+    token_path.write_text(tok, encoding="utf-8")
+    token_path.chmod(0o600)
+    send_path = SCRIPTS / "SARA_SEND.txt"
+    send_path.write_text(
         f"""SEND TO SARA — DCE Solar Command packet
 Generated: {STAMP}
 
@@ -206,6 +209,7 @@ Packet regenerates automatically when solar-command starts.
 """,
         encoding="utf-8",
     )
+    send_path.chmod(0o600)
     print("send_sheet_ok")
 
 
