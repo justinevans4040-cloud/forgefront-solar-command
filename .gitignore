@@ -18,3 +18,7 @@ node_modules/
 # os
 .DS_Store
 Thumbs.db
+
+# generated local access artifacts (contain live portal credentials)
+scripts/sara_portal_token.txt
+scripts/SARA_SEND.txt
